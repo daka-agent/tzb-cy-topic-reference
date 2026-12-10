@@ -198,7 +198,23 @@ main{padding:26px 0 10px;min-height:340px}
 footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px}
 .linkbtn{appearance:none;border:0;background:transparent;padding:0;font:inherit;font-size:13px;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.sign{margin:10px 0 0;font-size:12px;color:var(--ink3);line-height:1.7}
+/* 页脚署名拆成三段、各自不换行，靠 flex 整段换行：
+   整句写在一起时，375 宽会断在「引用请注明出 / 处」——一个「处」字单独占一行，
+   320 宽断在「· 引 / 用请注明出处」，比删文案更难看。
+   column-gap 取 .4em：320 宽时前两段正好挤进一行，不至于被撑成三行。 */
+.sign{margin:10px 0 0;font-size:12px;color:var(--ink3);line-height:1.7;
+  display:flex;flex-wrap:wrap;column-gap:.4em;row-gap:.15em}
+.sg{white-space:nowrap}
+/* 分隔点挂在**前一段的末尾**（::after），不是后一段的开头（::before）：
+   挂开头时它跟着后一段一起换行，第二行就成了「· 引用请注明出处」，读起来像列表项。
+   窄屏两行时干脆不画点，靠行距分层——一条孤零零的点落在行首比没有更乱。 */
+.sg:not(:last-child)::after{content:' ·'}
+@media (max-width:420px){
+  /* 去掉分隔点后两段只靠 .4em 的列间距分隔，「Daka 五届」几乎黏在一起；
+     行距也得放大一档，否则两行看起来像同一行的意外折行。 */
+  .sign{column-gap:.55em;row-gap:.35em}
+  .sg:not(:last-child)::after{content:''}
+}
 /* 落款：署名放页脚最后一行，字号比数据说明再小一档、靠字距承担签名感。
    不加线、不加色块——多一层装饰就多一分「品牌文字」，这里要的是安静地签个名。 */
 .mark{margin:16px 0 0;font-size:11px;letter-spacing:.16em;color:var(--ink3)}
@@ -330,7 +346,7 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px}
 <footer>
   <div class="wrap">
     <button type="button" id="about-open" class="linkbtn">关于这份数据</button>
-    <p class="sign">数据整理：Daka · 五届 7,182 条（2018–2026）· 引用请注明出处，禁止整包转载或作为数据集再分发</p>
+    <p class="sign"><span class="sg">个人整理：Daka</span> <span class="sg">五届 7,182 条（2018–2026）</span> <span class="sg">引用请注明出处</span></p>
     <p class="mark">Designed by Daka</p>
   </div>
 </footer>
@@ -390,7 +406,9 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px}
 
     <h3>版本与分发</h3>
     <p>数据集 <code id="about-ver"></code>　·　单文件、离线可用、无任何外部请求。</p>
+    <p>这份资料是我业余时间一个人整理的，不挂靠任何机构，也不收费。数据全部来自公开公示件，每条都标了来源和等级。</p>
     <p><b>没有导出按钮。</b>引用请注明出处，也别整包转发。这页是单文件网页，技术上拦不住谁去看源码——我就不说「数据拿不到」这种话了。</p>
+    <p>想整份拿走用，跟我说一声就行，别改个名字当成自己的。</p>
 
     <button type="button" class="close" id="about-close">关闭</button>
   </div>
